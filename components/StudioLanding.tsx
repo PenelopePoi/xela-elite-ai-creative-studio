@@ -9,9 +9,27 @@ import './studio.css';
 const ProductionStudio=lazy(()=>import('./ProductionStudio'));
 type Props={onConsult:()=>void;onChat:()=>void;onSample:()=>void;onPrivacy:()=>void};
 const services=[['01','Brand identity','Logos, color, type and a look people remember.','promo'],['02','Print & promotion','Cards, flyers, signs and materials that work together.','sales'],['03','Custom cut & merch','Decals, stickers, shirts and pieces made for your business.','sticker'],['04','Digital launch','A website, campaign plan and content to bring it together.','site']];
-const faqs=[['What does the price include?','Each package lists its design deliverables. Your written quote confirms the scope, formats, revisions and delivery milestones before work starts. Printing and other production costs are separate unless listed in that quote.'],['Can I bring my existing logo?','Yes. Keep the artwork you already love. Choose background cleanup or simple vector conversion when needed, or request a quote for more complex restoration.'],['Can you print the finished materials?','Print coordination and physical production are available by quote. Quantity, material, finish, shipping and tax determine the final price. You can also take production files to your preferred printer.'],['What if I only need one thing?','Choose a small package or ask for an individual quote. You can add flyers, social graphics, apparel artwork and other items without purchasing a full launch package.'],['How do revisions work?','Two revision rounds are included for entry design packages and each agreed premium deliverable. New directions and additional rounds are quoted clearly. An extra round on one existing deliverable starts at $25.'],['Who owns the finished work?','Rights to the approved original work and any licensed elements are documented in your agreement. Your final files are delivered for you to keep and back up.']];
+const fallbackFaqs=[['What does the price include?','Each package lists its design deliverables. Your written quote confirms the scope, formats, revisions and delivery milestones before work starts. Printing and other production costs are separate unless listed in that quote.'],['Can I bring my existing logo?','Yes. Keep the artwork you already love. Choose background cleanup or simple vector conversion when needed, or request a quote for more complex restoration.'],['Can you print the finished materials?','Print coordination and physical production are available by quote. Quantity, material, finish, shipping and tax determine the final price. You can also take production files to your preferred printer.'],['What if I only need one thing?','Choose a small package or ask for an individual quote. You can add flyers, social graphics, apparel artwork and other items without purchasing a full launch package.'],['How do revisions work?','Two revision rounds are included for entry design packages and each agreed premium deliverable. New directions and additional rounds are quoted clearly. An extra round on one existing deliverable starts at $25.'],['Who owns the finished work?','Rights to the approved original work and any licensed elements are documented in your agreement. Your final files are delivered for you to keep and back up.']];
 export default function StudioLanding({onConsult,onChat,onSample,onPrivacy}:Props){
  const [menu,setMenu]=useState(false),[pkg,setPkg]=useState('promo'),[extras,setExtras]=useState<string[]>([]),[group,setGroup]=useState('budget'),[compare,setCompare]=useState<string[]>([]),[copied,setCopied]=useState(false),[copyFallback,setCopyFallback]=useState('');
+ const [faqs, setFaqs] = useState(fallbackFaqs);
+ useEffect(() => {
+   const controller = new AbortController();
+   async function loadFaqs() {
+     try {
+       const response = await fetch('/api/faqs', { signal: controller.signal });
+       if (!response.ok) return;
+       const entries = await response.json();
+       if (!controller.signal.aborted && Array.isArray(entries) && entries.every(entry =>
+         Array.isArray(entry) && entry.length === 2 && entry.every(value => typeof value === 'string')
+       )) setFaqs(entries);
+     } catch {
+       // Keep the bundled copy when offline or running the Vite dev server alone.
+     }
+   }
+   void loadFaqs();
+   return () => controller.abort();
+ }, []);
  const [showProduction,setShowProduction]=useState(false);
  const selected=catalog.packages.find(p=>p.id===pkg)!;
  const total=selected.price+catalog.addons.filter(a=>extras.includes(a.id)).reduce((s,a)=>s+a.price,0);

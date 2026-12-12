@@ -1,13 +1,14 @@
+import { readStudioFaqs } from './_lib/studioFaqs.js';
 import {firebaseConfiguration} from './_lib/firebaseConfig.js';
 /**
  * Health Check Endpoint — XELA Creative Branding Studio
- * Returns service availability based on whether env vars are configured.
+ * Checks public Supabase data access and configuration for the other services.
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { handleCors } from './_lib/cors.js';
 
-export default function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) return;
 
   if (req.method !== 'GET') {
@@ -23,11 +24,13 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
 
   const geminiConfigured = !!process.env.GEMINI_API_KEY;
 
-  const allHealthy = firebaseConfigured && stripeConfigured && geminiConfigured;
+  const supabase = await readStudioFaqs().then(() => true, () => false);
+  const allHealthy = supabase && firebaseConfigured && stripeConfigured && geminiConfigured;
 
   return res.status(allHealthy ? 200 : 503).json({
     status: allHealthy ? 'ok' : 'degraded',
     services: {
+      supabase,
       firebase: firebaseConfigured,
       stripe: stripeConfigured,
       gemini: geminiConfigured,

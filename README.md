@@ -29,7 +29,7 @@ AI-powered branding package generator for small businesses. Enter your business 
 | Build | Vite 6 |
 | Styling | Tailwind CSS 4 |
 | AI | Google Gemini (`@google/genai`) |
-| Auth & Database | Firebase (Auth, Firestore) |
+| Auth & Database | Firebase (Auth, Firestore), Supabase (public FAQs) |
 | Payments | Stripe |
 | Animations | Motion (Framer Motion) |
 | Icons | Lucide React |
@@ -83,6 +83,23 @@ VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
 VITE_FIREBASE_PROJECT_ID=your_project_id
 VITE_STRIPE_PUBLISHABLE_KEY=your_stripe_key
 ```
+
+### Homepage FAQs
+
+The landing page starts with bundled public copy. On Vercel, `GET /api/faqs` loads
+published rows from `public.studio_faqs` through the Supabase Data API. The function
+uses `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` supplied by the Vercel integration.
+It needs no privileged key. Local Vite and unconfigured previews keep the bundled copy.
+
+Edit rows in Supabase Table Editor. Set a unique positive `position` to order the
+questions and enable `published` when ready. The page shows up to 50 published
+questions. Allow one minute for edge caching. The original six answers remain in
+the public fallback, so update that copy in code if an answer must be removed everywhere.
+For a fresh database, apply the tracked SQL in `supabase/migrations` once.
+
+Verify that `/api/faqs` returns the expected question and answer pairs and that
+`/api/health` reports `services.supabase` as true. Health also checks unrelated
+server configuration for Firebase, Stripe and Gemini.
 
 ### Development
 
